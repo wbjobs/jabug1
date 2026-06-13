@@ -375,45 +375,37 @@ public class DistinguishedName implements Name {
 	 */
 	public boolean contains(DistinguishedName path) {
 
+		List longlist = getNames();
 		List shortlist = path.getNames();
-
-		// this path must be at least as long
-		if (getNames().size() < shortlist.size()) {
-			return false;
-		}
 
 		// must have names
 		if (shortlist.size() == 0) {
 			return false;
 		}
 
-		Iterator longiter = getNames().iterator();
-		Iterator shortiter = shortlist.iterator();
-
-		LdapRdn longname = (LdapRdn) longiter.next();
-		LdapRdn shortname = (LdapRdn) shortiter.next();
-
-		// find first match
-		while (!longname.equals(shortname) && longiter.hasNext()) {
-			longname = (LdapRdn) longiter.next();
-		}
-
-		// Done?
-		if (!shortiter.hasNext() && longname.equals(shortname)) {
-			return true;
-		}
-		if (!longiter.hasNext()) {
+		// this path must be at least as long
+		if (longlist.size() < shortlist.size()) {
 			return false;
 		}
 
-		// compare
-		while (longname.equals(shortname) && longiter.hasNext() && shortiter.hasNext()) {
-			longname = (LdapRdn) longiter.next();
-			shortname = (LdapRdn) shortiter.next();
+		// The names are stored with the most significant (top-most) RDN first, so the
+		// supplied path is contained when its RDNs appear as a contiguous block. Scan the
+		// candidate offsets from the tail end so that a matching suffix path is detected
+		// regardless of where its first RDN happens to appear first.
+		for (int start = longlist.size() - shortlist.size(); start >= 0; start--) {
+			boolean matches = true;
+			for (int i = 0; i < shortlist.size(); i++) {
+				if (!longlist.get(start + i).equals(shortlist.get(i))) {
+					matches = false;
+					break;
+				}
+			}
+			if (matches) {
+				return true;
+			}
 		}
 
-		// Done
-		return !shortiter.hasNext() && longname.equals(shortname);
+		return false;
 
 	}
 

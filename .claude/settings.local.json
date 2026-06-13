@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :core:test --tests \"org.springframework.ldap.core.DistinguishedName*\" --console=plain)",
+      "Bash(gradle -v)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-1/opus-bench-jabug1-1-opus-20260613-121830/$HOME/.sdkman/candidates/**)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-1/opus-bench-jabug1-1-opus-20260613-121830/$HOME/.gradle/wrapper/dists/**)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-1/opus-bench-jabug1-1-opus-20260613-121830/$HOME/.gradle/wrapper/dists/gradle-7.6-bin/**)",
+      "Bash(echo JAVA_HOME=$JAVA_HOME)",
+      "Read(//c/Program Files/**)",
+      "Read(//c/Program Files/Microsoft/**)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-1/opus-bench-jabug1-1-opus-20260613-121830/$HOME/**)",
+      "Read(//d/developSoftWare/Java/**)",
+      "Read(//d/developSoftWare/**)",
+      "Bash(\"/d/developSoftWare/IntelliJ IDEA 2023.2.4/jbr/bin/java\" -version)",
+      "Bash(find E:claudeCodingmy-worktreesjabug1-1opus-bench-jabug1-1-opus-20260613-121830/core/src -iname *DnParser* -o -iname *.jj)",
+      "Bash(C=$HOME/.gradle/caches/modules-2/files-2.1)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-1/opus-bench-jabug1-1-opus-20260613-121830/$C/org.springframework/**)",
+      "Bash(D=\"E:\\\\claudeCoding\\\\my-worktrees\\\\jabug1-1\\\\opus-bench-jabug1-1-opus-20260613-121830/core/src/main/java/org/springframework/ldap\")",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-1/opus-bench-jabug1-1-opus-20260613-121830/$D/core/**)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-1/opus-bench-jabug1-1-opus-20260613-121830/$D/support/**)",
+      "Bash(xargs -n1 basename)",
+      "Bash(mkdir -p \"$HOME/dn-verify/stub/org/jspecify/annotations\" \"$HOME/dn-verify/out\")",
+      "Bash(echo \"created: $HOME/dn-verify\")",
+      "Bash(GC=\"C:/Users/61910/.gradle/caches/modules-2/files-2.1\" CP=\"C:/Users/61910/dn-verify/out;$GC/org.springframework/spring-core/5.3.23/91407dc1106ea423c44150f3da1a0b4f8e25e5ca/spring-core-5.3.23.jar;$GC/org.slf4j/slf4j-api/1.7.36/6c62681a2f655b49963a5983b8b0950a6120ae14/slf4j-api-1.7.36.jar\" JBIN=\"/d/developSoftWare/IntelliJ IDEA 2023.2.4/jbr/bin\" MSYS_NO_PATHCONV=1 \"$JBIN/javac\" -d \"C:/Users/61910/dn-verify/out\" -cp \"$CP\" \"C:/Users/61910/dn-verify/DnContainsVerify.java\")",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-1/opus-bench-jabug1-1-opus-20260613-121830/**)",
+      "Bash(/dev/null echo:*)"
+    ]
+  }
+}
