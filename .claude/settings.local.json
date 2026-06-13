@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :spring-ldap-core:test --tests \"org.springframework.ldap.core.DefaultLdapClient*\" --console=plain)",
+      "Bash(gradle --version)",
+      "Read(//c/Users/61910/.gradle/wrapper/dists/**)",
+      "Read(//c/Users/61910/.gradle/caches/**)",
+      "Bash(ls -la /c/Users/61910/.gradle/wrapper/dists/gradle-9.5.1-bin/*/)",
+      "Bash(ls /c/Users/61910/.gradle/wrapper/dists/gradle-9.5.1-bin/*/gradle-9.5.1/bin/)",
+      "Bash(ls /c/Users/61910/.gradle/wrapper/dists/gradle-9.3.1-bin/*/gradle-9.3.1/bin/)"
+    ]
+  }
+}
