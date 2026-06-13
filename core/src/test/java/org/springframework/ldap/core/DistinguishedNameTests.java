@@ -204,6 +204,43 @@ public class DistinguishedNameTests {
 	}
 
 	@Test
+	public void testCloneIsDeepCopy() {
+		DistinguishedName original = new DistinguishedName("cn=john.doe, OU=Users,OU=Some company,C=SE");
+		DistinguishedName cloned = (DistinguishedName) original.clone();
+
+		// Modify an LdapRdnComponent value in the clone
+		LdapRdn clonedRdn = cloned.getLdapRdn(0);
+		LdapRdnComponent clonedComponent = clonedRdn.getComponent();
+		String originalValue = clonedComponent.getValue();
+		clonedComponent.setValue("modified.value");
+
+		// The original should be unaffected
+		LdapRdn originalRdn = original.getLdapRdn(0);
+		LdapRdnComponent originalComponent = originalRdn.getComponent();
+		assertThat(originalComponent.getValue()).isEqualTo(originalValue);
+		assertThat(originalComponent.getValue()).isNotEqualTo("modified.value");
+
+		// Modify an LdapRdnComponent key in the clone
+		clonedComponent.setKey("uid");
+		assertThat(originalComponent.getKey()).isNotEqualTo("uid");
+	}
+
+	@Test
+	public void testCloneMultiValuedRdnIsDeepCopy() {
+		DistinguishedName original = new DistinguishedName("cn=John Doe+sn=Doe, OU=Users,C=SE");
+		DistinguishedName cloned = (DistinguishedName) original.clone();
+
+		// Modify the "sn" component value in the clone's multi-valued Rdn
+		LdapRdn clonedRdn = cloned.getLdapRdn(0);
+		LdapRdnComponent clonedSnComponent = clonedRdn.getComponent(1);
+		clonedSnComponent.setValue("ModifiedDoe");
+
+		// The original should be unaffected
+		LdapRdn originalRdn = original.getLdapRdn(0);
+		assertThat(originalRdn.getValue("sn")).isEqualTo("Doe");
+	}
+
+	@Test
 	public void testEndsWith_true() {
 		DistinguishedName path1 = new DistinguishedName("uid=mtah.test, ou=people, ou=EU, o=example.com");
 		DistinguishedName ending1 = new DistinguishedName("uid=mtah.test");

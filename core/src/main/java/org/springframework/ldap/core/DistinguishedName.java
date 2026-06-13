@@ -493,7 +493,11 @@ public class DistinguishedName implements Name {
 	public Object clone() {
 		try {
 			DistinguishedName result = (DistinguishedName) super.clone();
-			result.names = new LinkedList(this.names);
+			List<LdapRdn> copiedNames = new LinkedList<>();
+			for (LdapRdn rdn : this.names) {
+				copiedNames.add(new LdapRdn(rdn));
+			}
+			result.names = copiedNames;
 			return result;
 		}
 		catch (CloneNotSupportedException ex) {

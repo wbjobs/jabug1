@@ -85,6 +85,19 @@ public class LdapRdn implements Serializable, Comparable {
 	}
 
 	/**
+	 * Copy constructor. Creates a deep copy of the supplied LdapRdn, including a new
+	 * LinkedHashMap with independently copied LdapRdnComponent instances.
+	 * @param other the LdapRdn to copy.
+	 */
+	LdapRdn(LdapRdn other) {
+		this.components = new LinkedHashMap<>(other.components.size());
+		for (Map.Entry<String, LdapRdnComponent> entry : other.components.entrySet()) {
+			LdapRdnComponent src = entry.getValue();
+			this.components.put(entry.getKey(), new LdapRdnComponent(src.getKey(), src.getValue()));
+		}
+	}
+
+	/**
 	 * Add an LdapRdnComponent to this LdapRdn.
 	 * @param rdnComponent the LdapRdnComponent to add.s
 	 */

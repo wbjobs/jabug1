@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :core:test --tests \"org.springframework.ldap.core.DistinguishedNameTests.testClone\" --tests \"org.springframework.ldap.core.DistinguishedNameTests.testCloneIsDeepCopy\" --tests \"org.springframework.ldap.core.DistinguishedNameTests.testCloneMultiValuedRdnIsDeepCopy\")",
+      "Bash(where gradle:*)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-3/qwen-bench-jabug1-3-qwen-20260613-121830/%USERPROFILE%/.gradle/wrapper/**)",
+      "Bash(dir /s /b %USERPROFILE%.gradlewrapperdists*gradle*)",
+      "Bash(where mvn:*)",
+      "Bash(dir /s /b \"core\\\\build\\\\classes\\\\java\\\\main\\\\org\\\\springframework\\\\ldap\\\\core\\\\DistinguishedName.class\")",
+      "Bash(dir /s /b \"core\\\\build\\\\classes\\\\java\\\\test\\\\org\\\\springframework\\\\ldap\\\\core\\\\DistinguishedNameTests.class\")",
+      "Bash(dir /s /b %USERPROFILE%.m2repositoryorgspringframeworkspring-core*jar)",
+      "Bash(dir /s /b %USERPROFILE%.m2repositoryjunitjunit*jar)",
+      "Bash(dir /s /b %USERPROFILE%.m2repositoryorgjunitjupiter*jar)"
+    ]
+  }
+}
