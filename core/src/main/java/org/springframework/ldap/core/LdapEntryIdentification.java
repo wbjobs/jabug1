@@ -131,7 +131,7 @@ public class LdapEntryIdentification {
 	}
 
 	public int hashCode() {
-		return this.absoluteDn.hashCode() ^ this.relativeDn.hashCode();
+		return 31 * this.absoluteDn.hashCode() + this.relativeDn.hashCode();
 	}
 
 }

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(java -version)",
+      "Bash(printf 'import javax.naming.ldap.LdapName;\\\\nSystem.out.println\\(\"\"\"\"type-case-equal: \"\"\"\" + new LdapName\\(\"\"\"\"OU=foo,DC=bar\"\"\"\"\\).equals\\(new LdapName\\(\"\"\"\"ou=foo,dc=bar\"\"\"\"\\)\\)\\);\\\\nSystem.out.println\\(\"\"\"\"value-case-equal: \"\"\"\" + new LdapName\\(\"\"\"\"ou=Foo\"\"\"\"\\).equals\\(new LdapName\\(\"\"\"\"ou=foo\"\"\"\"\\)\\)\\);\\\\nSystem.out.println\\(\"\"\"\"type-case-hash-equal: \"\"\"\" + \\(new LdapName\\(\"\"\"\"OU=foo\"\"\"\"\\).hashCode\\(\\)==new LdapName\\(\"\"\"\"ou=foo\"\"\"\"\\).hashCode\\(\\)\\)\\);\\\\n/exit\\\\n')",
+      "Bash(jshell -q --execution local)",
+      "Bash(grep -vi \"welcome\\\\|jshell>\\\\|^\\\\s*$\")",
+      "Bash(B=/c/Users/61910/.gradle/caches/modules-2/files-2.1 ls $B/org.jspecify/jspecify/*/*/jspecify-*.jar)"
+    ]
+  }
+}
