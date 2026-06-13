@@ -22,6 +22,7 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.function.Consumer;
@@ -187,14 +188,16 @@ class DefaultLdapClient implements LdapClient {
 		this.ignoreSizeLimitExceededException = ignoreSizeLimitExceededException;
 	}
 
-	<T> @Nullable T computeWithReadOnlyContext(ContextExecutor<T> executor) {
+	<T> Optional<T> computeWithReadOnlyContext(ContextExecutor<T> executor) {
 		DirContext context = this.contextSource.getReadOnlyContext();
 		try {
-			return executor.executeWithContext(context);
+			return Optional.ofNullable(executor.executeWithContext(context));
 		}
 		catch (NamingException ex) {
 			this.namingExceptionHandler.accept(ex);
-			return null;
+			// The handler chose to ignore this exception; return empty to
+			// distinguish from a legitimate empty result set.
+			return Optional.empty();
 		}
 		finally {
 			closeContext(context);
@@ -274,62 +277,59 @@ class DefaultLdapClient implements LdapClient {
 		throw LdapUtils.convertLdapException(ex);
 	};
 
-	@Nullable private <S extends NameClassPair, T> T toObject(@Nullable NamingEnumeration<S> results,
+	@Nullable private <S extends NameClassPair, T> T toObject(Optional<NamingEnumeration<S>> results,
 			NamingExceptionFunction<? super S, T> mapper) {
-		if (results == null) {
-			return null;
-		}
-		try {
-			Enumeration<S> enumeration = enumeration(results);
-			Function<? super S, @Nullable T> function = mapper.wrap(this.namingExceptionHandler);
-			if (!enumeration.hasMoreElements()) {
-				return null;
-			}
-			T result = function.apply(enumeration.nextElement());
-			if (enumeration.hasMoreElements()) {
-				throw new IncorrectResultSizeDataAccessException(1);
-			}
-			return result;
-		}
-		finally {
-			closeNamingEnumeration(results);
-		}
-	}
-
-	private <S extends NameClassPair, T> List<T> toList(@Nullable NamingEnumeration<S> results,
-			NamingExceptionFunction<? super S, T> mapper) {
-		if (results == null) {
-			return Collections.emptyList();
-		}
-		try {
-			Enumeration<S> enumeration = enumeration(results);
-			Function<? super S, @Nullable T> function = mapper.wrap(this.namingExceptionHandler);
-			List<T> mapped = new ArrayList<>();
-			while (enumeration.hasMoreElements()) {
-				T result = function.apply(enumeration.nextElement());
-				if (result != null) {
-					mapped.add(result);
+		return results.map((r) -> {
+			try {
+				Enumeration<S> enumeration = enumeration(r);
+				Function<? super S, @Nullable T> function = mapper.wrap(this.namingExceptionHandler);
+				if (!enumeration.hasMoreElements()) {
+					return null;
 				}
+				T result = function.apply(enumeration.nextElement());
+				if (enumeration.hasMoreElements()) {
+					throw new IncorrectResultSizeDataAccessException(1);
+				}
+				return result;
 			}
-			return mapped;
-		}
-		finally {
-			closeNamingEnumeration(results);
-		}
+			finally {
+				closeNamingEnumeration(r);
+			}
+		}).orElse(null);
 	}
 
-	private <S extends NameClassPair, T> Stream<T> toStream(@Nullable NamingEnumeration<S> results,
+	private <S extends NameClassPair, T> List<T> toList(Optional<NamingEnumeration<S>> results,
 			NamingExceptionFunction<? super S, T> mapper) {
-		if (results == null) {
-			return Stream.empty();
-		}
-		Enumeration<S> enumeration = enumeration(results);
-		Function<? super S, @Nullable T> function = mapper.wrap(this.namingExceptionHandler);
-		Stream<T> mapped = StreamSupport
-			.stream(Spliterators.spliteratorUnknownSize(enumeration.asIterator(), Spliterator.ORDERED), false)
-			.map(function)
-			.filter(Objects::nonNull);
-		return mapped.onClose(() -> closeNamingEnumeration(results));
+		return results.map((r) -> {
+			try {
+				Enumeration<S> enumeration = enumeration(r);
+				Function<? super S, @Nullable T> function = mapper.wrap(this.namingExceptionHandler);
+				List<T> mapped = new ArrayList<>();
+				while (enumeration.hasMoreElements()) {
+					T result = function.apply(enumeration.nextElement());
+					if (result != null) {
+						mapped.add(result);
+					}
+				}
+				return mapped;
+			}
+			finally {
+				closeNamingEnumeration(r);
+			}
+		}).orElse(Collections.emptyList());
+	}
+
+	private <S extends NameClassPair, T> Stream<T> toStream(Optional<NamingEnumeration<S>> results,
+			NamingExceptionFunction<? super S, T> mapper) {
+		return results.map((r) -> {
+			Enumeration<S> enumeration = enumeration(r);
+			Function<? super S, @Nullable T> function = mapper.wrap(this.namingExceptionHandler);
+			Stream<T> mapped = StreamSupport
+				.stream(Spliterators.spliteratorUnknownSize(enumeration.asIterator(), Spliterator.ORDERED), false)
+				.map(function)
+				.filter(Objects::nonNull);
+			return mapped.onClose(() -> closeNamingEnumeration(r));
+		}).orElse(Stream.empty());
 	}
 
 	private void closeContext(@Nullable DirContext ctx) {
@@ -389,14 +389,14 @@ class DefaultLdapClient implements LdapClient {
 		@Override
 		public <T> List<T> toList(NameClassPairMapper<T> mapper) {
 			ContextExecutor<NamingEnumeration<NameClassPair>> executor = (ctx) -> ctx.list(this.name);
-			NamingEnumeration<NameClassPair> results = computeWithReadOnlyContext(executor);
+			Optional<NamingEnumeration<NameClassPair>> results = computeWithReadOnlyContext(executor);
 			return DefaultLdapClient.this.toList(results, mapper::mapFromNameClassPair);
 		}
 
 		@Override
 		public <T> Stream<T> toStream(NameClassPairMapper<T> mapper) {
 			ContextExecutor<NamingEnumeration<NameClassPair>> executor = (ctx) -> ctx.list(this.name);
-			NamingEnumeration<NameClassPair> results = computeWithReadOnlyContext(executor);
+			Optional<NamingEnumeration<NameClassPair>> results = computeWithReadOnlyContext(executor);
 			return DefaultLdapClient.this.toStream(results, mapper::mapFromNameClassPair);
 		}
 
@@ -413,28 +413,28 @@ class DefaultLdapClient implements LdapClient {
 		@Override
 		public <T> List<T> toList(NameClassPairMapper<T> mapper) {
 			ContextExecutor<NamingEnumeration<Binding>> executor = (ctx) -> ctx.listBindings(this.name);
-			NamingEnumeration<Binding> results = computeWithReadOnlyContext(executor);
+			Optional<NamingEnumeration<Binding>> results = computeWithReadOnlyContext(executor);
 			return DefaultLdapClient.this.toList(results, mapper::mapFromNameClassPair);
 		}
 
 		@Override
 		public <T> List<T> toList(ContextMapper<T> mapper) {
 			ContextExecutor<NamingEnumeration<Binding>> executor = (ctx) -> ctx.listBindings(this.name);
-			NamingEnumeration<Binding> results = computeWithReadOnlyContext(executor);
+			Optional<NamingEnumeration<Binding>> results = computeWithReadOnlyContext(executor);
 			return DefaultLdapClient.this.toList(results, function(mapper));
 		}
 
 		@Override
 		public <T> Stream<T> toStream(NameClassPairMapper<T> mapper) {
 			ContextExecutor<NamingEnumeration<Binding>> executor = (ctx) -> ctx.listBindings(this.name);
-			NamingEnumeration<Binding> results = computeWithReadOnlyContext(executor);
+			Optional<NamingEnumeration<Binding>> results = computeWithReadOnlyContext(executor);
 			return DefaultLdapClient.this.toStream(results, mapper::mapFromNameClassPair);
 		}
 
 		@Override
 		public <T> Stream<T> toStream(ContextMapper<T> mapper) {
 			ContextExecutor<NamingEnumeration<Binding>> executor = (ctx) -> ctx.listBindings(this.name);
-			NamingEnumeration<Binding> results = computeWithReadOnlyContext(executor);
+			Optional<NamingEnumeration<Binding>> results = computeWithReadOnlyContext(executor);
 			return DefaultLdapClient.this.toStream(results, function(mapper));
 		}
 
@@ -531,42 +531,42 @@ class DefaultLdapClient implements LdapClient {
 		@Override
 		public <T> @Nullable T toObject(ContextMapper<T> mapper) {
 			this.controls = searchControlsForQuery(RETURN_OBJ_FLAG);
-			NamingEnumeration<SearchResult> results = computeWithReadOnlyContext(this::search);
+			Optional<NamingEnumeration<SearchResult>> results = computeWithReadOnlyContext(this::search);
 			return DefaultLdapClient.this.toObject(results, function(mapper));
 		}
 
 		@Override
 		public <T> @Nullable T toObject(AttributesMapper<T> mapper) {
 			this.controls = searchControlsForQuery(DONT_RETURN_OBJ_FLAG);
-			NamingEnumeration<SearchResult> results = computeWithReadOnlyContext(this::search);
+			Optional<NamingEnumeration<SearchResult>> results = computeWithReadOnlyContext(this::search);
 			return DefaultLdapClient.this.toObject(results, function(mapper));
 		}
 
 		@Override
 		public <T> List<T> toList(ContextMapper<T> mapper) {
 			this.controls = searchControlsForQuery(RETURN_OBJ_FLAG);
-			NamingEnumeration<SearchResult> results = computeWithReadOnlyContext(this::search);
+			Optional<NamingEnumeration<SearchResult>> results = computeWithReadOnlyContext(this::search);
 			return DefaultLdapClient.this.toList(results, function(mapper));
 		}
 
 		@Override
 		public <T> List<T> toList(AttributesMapper<T> mapper) {
 			this.controls = searchControlsForQuery(DONT_RETURN_OBJ_FLAG);
-			NamingEnumeration<SearchResult> results = computeWithReadOnlyContext(this::search);
+			Optional<NamingEnumeration<SearchResult>> results = computeWithReadOnlyContext(this::search);
 			return DefaultLdapClient.this.toList(results, function(mapper));
 		}
 
 		@Override
 		public <T> Stream<T> toStream(ContextMapper<T> mapper) {
 			this.controls = searchControlsForQuery(RETURN_OBJ_FLAG);
-			NamingEnumeration<SearchResult> results = computeWithReadOnlyContext(this::search);
+			Optional<NamingEnumeration<SearchResult>> results = computeWithReadOnlyContext(this::search);
 			return DefaultLdapClient.this.toStream(results, function(mapper));
 		}
 
 		@Override
 		public <T> Stream<T> toStream(AttributesMapper<T> mapper) {
 			this.controls = searchControlsForQuery(DONT_RETURN_OBJ_FLAG);
-			NamingEnumeration<SearchResult> results = computeWithReadOnlyContext(this::search);
+			Optional<NamingEnumeration<SearchResult>> results = computeWithReadOnlyContext(this::search);
 			return DefaultLdapClient.this.toStream(results, function(mapper));
 		}
 
@@ -604,14 +604,16 @@ class DefaultLdapClient implements LdapClient {
 			@Override
 			public List<T> list() {
 				DefaultSearchSpec.this.controls = searchControlsForQuery(RETURN_OBJ_FLAG);
-				NamingEnumeration<SearchResult> results = computeWithReadOnlyContext(DefaultSearchSpec.this::search);
+				Optional<NamingEnumeration<SearchResult>> results = computeWithReadOnlyContext(
+						DefaultSearchSpec.this::search);
 				return DefaultLdapClient.this.toList(results, function(this.mapper));
 			}
 
 			@Override
 			public Stream<T> stream() {
 				DefaultSearchSpec.this.controls = searchControlsForQuery(RETURN_OBJ_FLAG);
-				NamingEnumeration<SearchResult> results = computeWithReadOnlyContext(DefaultSearchSpec.this::search);
+				Optional<NamingEnumeration<SearchResult>> results = computeWithReadOnlyContext(
+						DefaultSearchSpec.this::search);
 				return DefaultLdapClient.this.toStream(results, function(this.mapper));
 			}
 
@@ -628,14 +630,16 @@ class DefaultLdapClient implements LdapClient {
 			@Override
 			public List<T> list() {
 				DefaultSearchSpec.this.controls = searchControlsForQuery(DONT_RETURN_OBJ_FLAG);
-				NamingEnumeration<SearchResult> results = computeWithReadOnlyContext(DefaultSearchSpec.this::search);
+				Optional<NamingEnumeration<SearchResult>> results = computeWithReadOnlyContext(
+						DefaultSearchSpec.this::search);
 				return DefaultLdapClient.this.toList(results, function(this.mapper));
 			}
 
 			@Override
 			public Stream<T> stream() {
 				DefaultSearchSpec.this.controls = searchControlsForQuery(DONT_RETURN_OBJ_FLAG);
-				NamingEnumeration<SearchResult> results = computeWithReadOnlyContext(DefaultSearchSpec.this::search);
+				Optional<NamingEnumeration<SearchResult>> results = computeWithReadOnlyContext(
+						DefaultSearchSpec.this::search);
 				return DefaultLdapClient.this.toStream(results, function(this.mapper));
 			}
 

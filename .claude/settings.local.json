@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :spring-ldap-core:compileJava)",
+      "Read(//c/Users/61910/.gradle/wrapper/dists/**)",
+      "Bash(./gradlew :spring-ldap-core:compileJava --offline)",
+      "Bash(ls:*)",
+      "Bash(javac -version)",
+      "Bash(echo \"JAVA_HOME=$JAVA_HOME\")",
+      "Read(//c/ProgramData/Oracle/Java/javapath//**)",
+      "Bash(java -version)",
+      "Read(//d/developSoftWare/Java//**)",
+      "Read(//d/developSoftWare/Java/**)"
+    ]
+  }
+}
