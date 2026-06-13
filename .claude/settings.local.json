@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn test:*)",
+      "Bash(mvn help:evaluate -Dexpression=project.modules -q -DforceStdout)",
+      "Bash(./gradlew :spring-ldap-core:test --tests \"org.springframework.ldap.core.LdapEntryIdentificationTests\")",
+      "Bash(gradle --version)",
+      "Bash(ls:*)",
+      "Bash(~/.gradle/wrapper/dists/gradle-7.6-bin/*/gradle-7.6/bin/gradle)",
+      "Bash(--version)",
+      "Bash(javac -version)",
+      "Bash(java -version)",
+      "Bash(echo $JAVA_HOME)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-5/qwen-bench-jabug1-5-qwen-20260613-121830/$JAVA_HOME/bin/**)",
+      "Bash(\"$JAVA_HOME/bin/javac\" -version)"
+    ]
+  }
+}

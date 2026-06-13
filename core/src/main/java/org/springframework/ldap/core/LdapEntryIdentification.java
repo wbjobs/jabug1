@@ -58,8 +58,8 @@ public class LdapEntryIdentification {
 	public LdapEntryIdentification(DistinguishedName absoluteDn, DistinguishedName relativeDn) {
 		Assert.notNull(absoluteDn, "Absolute DN must not be null");
 		Assert.notNull(relativeDn, "Relative DN must not be null");
-		this.absoluteDn = LdapUtils.newLdapName(absoluteDn);
-		this.relativeDn = LdapUtils.newLdapName(relativeDn);
+		this.absoluteDn = LdapUtils.newLdapName(absoluteDn.toCompactString());
+		this.relativeDn = LdapUtils.newLdapName(relativeDn.toCompactString());
 	}
 
 	/**
@@ -121,17 +121,21 @@ public class LdapEntryIdentification {
 		return new DistinguishedName(this.absoluteDn);
 	}
 
+	@Override
 	public boolean equals(Object obj) {
-		if (obj != null && obj.getClass().equals(this.getClass())) {
-			LdapEntryIdentification that = (LdapEntryIdentification) obj;
-			return this.absoluteDn.equals(that.absoluteDn) && this.relativeDn.equals(that.relativeDn);
+		if (this == obj) {
+			return true;
 		}
-
-		return false;
+		if (obj == null || !getClass().equals(obj.getClass())) {
+			return false;
+		}
+		LdapEntryIdentification that = (LdapEntryIdentification) obj;
+		return this.absoluteDn.equals(that.absoluteDn);
 	}
 
+	@Override
 	public int hashCode() {
-		return this.absoluteDn.hashCode() ^ this.relativeDn.hashCode();
+		return this.absoluteDn.hashCode();
 	}
 
 }
