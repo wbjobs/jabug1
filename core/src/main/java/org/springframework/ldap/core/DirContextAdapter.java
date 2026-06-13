@@ -339,7 +339,16 @@ public class DirContextAdapter implements DirContextOperations {
 		Attribute addedValuesAttribute = new NameAwareAttribute(originalAttr.getID());
 
 		for (Object value : changedAttr) {
-			if (!originalClone.remove(value)) {
+			Object lookupValue = value;
+			if (value instanceof String && changedAttr.hasValuesAsNames()) {
+				try {
+					lookupValue = new LdapName((String) value);
+				}
+				catch (InvalidNameException ex) {
+					lookupValue = value;
+				}
+			}
+			if (!originalClone.remove(lookupValue)) {
 				addedValuesAttribute.add(value);
 			}
 		}

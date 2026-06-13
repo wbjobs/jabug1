@@ -1339,6 +1339,55 @@ public class DirContextAdapterTests {
 	}
 
 	@Test
+	public void testMultiValuedDnAttributeSyntacticallyDifferentButSemanticallyEqual() throws NamingException {
+		BasicAttributes attributes = new BasicAttributes();
+		BasicAttribute attribute = new BasicAttribute("uniqueMember", "cn=john doe,OU=company");
+		attribute.add("cn=jane doe,OU=company");
+		attributes.put(attribute);
+
+		DirContextAdapter tested = new DirContextAdapter(attributes,
+				LdapUtils.newLdapName("cn=administrators, ou=groups"));
+		tested.setUpdateMode(true);
+
+		// Same DN values but with different casing (ou vs OU) - Name.equals() returns true
+		// Plus one genuinely new value
+		tested.setAttributeValues("uniqueMember", new Object[] { LdapUtils.newLdapName("cn=john doe, ou=company"),
+				LdapUtils.newLdapName("cn=jane doe, ou=company"),
+				LdapUtils.newLdapName("cn=bob smith, ou=company") });
+
+		ModificationItem[] modificationItems = tested.getModificationItems();
+
+		// Should only have one ADD for the new value, NOT a REPLACE of all values
+		assertThat(modificationItems.length).isEqualTo(1);
+
+		ModificationItem modificationItem = modificationItems[0];
+		assertThat(modificationItem.getModificationOp()).isEqualTo(DirContext.ADD_ATTRIBUTE);
+		assertThat(modificationItem.getAttribute().getID()).isEqualTo("uniqueMember");
+		assertThat(modificationItem.getAttribute().get()).isEqualTo("cn=bob smith, ou=company");
+	}
+
+	@Test
+	public void testMultiValuedDnAttributeAllSyntacticallyDifferentButSemanticallyEqual() throws NamingException {
+		BasicAttributes attributes = new BasicAttributes();
+		BasicAttribute attribute = new BasicAttribute("uniqueMember", "cn=john doe,OU=company");
+		attribute.add("cn=jane doe,OU=company");
+		attributes.put(attribute);
+
+		DirContextAdapter tested = new DirContextAdapter(attributes,
+				LdapUtils.newLdapName("cn=administrators, ou=groups"));
+		tested.setUpdateMode(true);
+
+		// Same DN values but with different casing - Name.equals() returns true for all
+		tested.setAttributeValues("uniqueMember", new Object[] { LdapUtils.newLdapName("cn=john doe, ou=company"),
+				LdapUtils.newLdapName("cn=jane doe, ou=company") });
+
+		ModificationItem[] modificationItems = tested.getModificationItems();
+
+		// No modifications should be generated since all values are semantically equal
+		assertThat(modificationItems.length).isEqualTo(0);
+	}
+
+	@Test
 	public void testAddDnAttributeNewValue() throws NamingException {
 		BasicAttributes attributes = new BasicAttributes();
 		attributes.put("uniqueMember", "cn=john doe, ou=company");

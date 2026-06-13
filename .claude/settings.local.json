@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :spring-ldap-core:test --tests \"org.springframework.ldap.core.DirContextAdapterTests\")",
+      "Bash(ls *.gradle *.xml)",
+      "Bash(ls:*)",
+      "Bash(java -version)",
+      "Bash(javac -version)",
+      "Bash(echo $JAVA_HOME)",
+      "Read(//d/developSoftWare//**)"
+    ]
+  }
+}
