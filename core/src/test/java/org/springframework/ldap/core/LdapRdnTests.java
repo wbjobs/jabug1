@@ -210,6 +210,17 @@ public class LdapRdnTests {
 	}
 
 	@Test
+	public void verifyThatHashcodeAccumulatesComponentsWithRepeatedValues() throws Exception {
+		// Different keys sharing the same value must each contribute to the hashCode,
+		// and the result must stay consistent with order-independent equals().
+		LdapRdn rdn1 = new LdapRdn("cn=doe+sn=doe");
+		LdapRdn rdn2 = new LdapRdn("sn=doe+cn=doe");
+
+		assertThat(rdn2).as("Should be equal").isEqualTo(rdn1);
+		assertThat(rdn2.hashCode()).as("Should be equal").isEqualTo(rdn1.hashCode());
+	}
+
+	@Test
 	public void testCompareTo_EqualsComplex() throws Exception {
 		LdapRdn rdn1 = new LdapRdn("cn=john doe+sn=doe");
 		LdapRdn rdn2 = new LdapRdn("cn=john doe+sn=doe");

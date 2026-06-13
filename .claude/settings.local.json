@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :spring-ldap-core:test --tests \"org.springframework.ldap.core.LdapRdnTests\" --console=plain)",
+      "Bash(gradle -v)",
+      "Read(//c/Users/61910/.gradle/wrapper/dists/**)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-2/opus-bench-jabug1-2-opus-20260613-121830/$USERPROFILE/.gradle/wrapper/dists/**)",
+      "Read(//c/Users/61910/.gradle/caches/modules-2/files-2.1/**)",
+      "Bash(ls -la /c/Users/61910/.gradle/wrapper/dists/gradle-9.5.1-bin/*/)",
+      "Bash(echo \"exit:$?\")",
+      "Bash(for d:*)",
+      "Bash(do echo:*)",
+      "Read(//c/Users/61910/.gradle/wrapper/dists/gradle-$d/**)",
+      "Bash(done)",
+      "Bash(find /c/Users/61910/.gradle/wrapper/dists/ -path */bin/gradle -type f)",
+      "Bash(java -version)",
+      "Bash(javac -version)",
+      "Bash(echo JAVA_HOME=$JAVA_HOME)",
+      "Read(//c/Users/61910/.sdkman/candidates/**)",
+      "Read(//c/Program Files/**)",
+      "Read(//c//**)",
+      "Bash(JHOME=\"/d/developSoftWare/Java/jdk1.8.0_111\")",
+      "Bash(\"$JHOME/bin/javac.exe\" RdnHashSim.java)",
+      "Bash(\"$JHOME/bin/java.exe\" RdnHashSim)",
+      "Bash(echo \"exit=$?\")",
+      "Bash(cd:*)"
+    ]
+  }
+}

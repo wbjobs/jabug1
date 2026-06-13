@@ -19,7 +19,6 @@ package org.springframework.ldap.core;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -225,7 +224,11 @@ public class LdapRdn implements Serializable, Comparable {
 	 * @see java.lang.Object#hashCode()
 	 */
 	public int hashCode() {
-		return this.getClass().hashCode() ^ new HashSet(getComponents()).hashCode();
+		int result = this.getClass().hashCode();
+		for (LdapRdnComponent component : this.components.values()) {
+			result += component.hashCode();
+		}
+		return result;
 	}
 
 	/*
