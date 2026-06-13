@@ -374,9 +374,14 @@ public class LdapTemplate implements LdapOperations, InitializingBean {
 			processor.preProcess(ctx);
 			results = se.executeSearch(ctx);
 
-			while (results.hasMore()) {
-				NameClassPair result = (NameClassPair) results.next();
-				handler.handleNameClassPair(result);
+			if (results != null) {
+				while (results.hasMore()) {
+					NameClassPair result = (NameClassPair) results.next();
+					handler.handleNameClassPair(result);
+				}
+			}
+			else {
+				LOG.debug("SearchExecutor returned null NamingEnumeration, treating as empty result");
 			}
 		}
 		catch (NameNotFoundException ex) {
@@ -1057,11 +1062,16 @@ public class LdapTemplate implements LdapOperations, InitializingBean {
 		NamingEnumeration<?> enumeration = null;
 		try {
 			enumeration = ctx.listBindings(name);
-			while (enumeration.hasMore()) {
-				Binding binding = (Binding) enumeration.next();
-				LdapName childName = LdapUtils.newLdapName(binding.getName());
-				childName.addAll(0, name);
-				deleteRecursively(ctx, childName);
+			if (enumeration != null) {
+				while (enumeration.hasMore()) {
+					Binding binding = (Binding) enumeration.next();
+					LdapName childName = LdapUtils.newLdapName(binding.getName());
+					childName.addAll(0, name);
+					deleteRecursively(ctx, childName);
+				}
+			}
+			else {
+				LOG.debug("listBindings returned null NamingEnumeration for name [{}], treating as empty", name);
 			}
 			ctx.unbind(name);
 			if (LOG.isDebugEnabled()) {
