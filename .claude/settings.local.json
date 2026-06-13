@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw test:*)",
+      "Bash(./gradlew :core:test --tests \"org.springframework.ldap.core.DistinguishedNameTests\" -q)"
+    ]
+  }
+}

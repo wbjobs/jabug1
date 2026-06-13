@@ -507,9 +507,10 @@ public class DistinguishedName implements Name {
 	 */
 	@Override
 	public boolean equals(Object obj) {
-		// A subclass with identical values should NOT be considered equal.
-		// EqualsBuilder in commons-lang cannot handle subclasses correctly.
-		if (obj == null || obj.getClass() != this.getClass()) {
+		if (this == obj) {
+			return true;
+		}
+		if (!(obj instanceof DistinguishedName)) {
 			return false;
 		}
 
@@ -524,7 +525,7 @@ public class DistinguishedName implements Name {
 	 */
 	@Override
 	public int hashCode() {
-		return this.getClass().hashCode() ^ getNames().hashCode();
+		return getNames().hashCode();
 	}
 
 	/**

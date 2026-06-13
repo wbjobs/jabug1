@@ -22,7 +22,6 @@ import javax.naming.CompositeName;
 import javax.naming.InvalidNameException;
 import javax.naming.Name;
 
-import com.gargoylesoftware.base.testing.EqualsTester;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.ldap.BadLdapGrammarException;
@@ -186,7 +185,12 @@ public class DistinguishedNameTests {
 
 		};
 
-		new EqualsTester(originalObject, identicalObject, differentObject, subclassObject);
+		assertThat(originalObject.equals(identicalObject)).isTrue();
+		assertThat(originalObject.equals(differentObject)).isFalse();
+		assertThat(originalObject.equals(subclassObject)).isTrue();
+		assertThat(subclassObject.equals(originalObject)).isTrue();
+		assertThat(originalObject.equals(null)).isFalse();
+		assertThat(originalObject.hashCode()).isEqualTo(subclassObject.hashCode());
 	}
 
 	@Test
