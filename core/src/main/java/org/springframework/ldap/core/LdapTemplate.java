@@ -374,9 +374,13 @@ public class LdapTemplate implements LdapOperations, InitializingBean {
 			processor.preProcess(ctx);
 			results = se.executeSearch(ctx);
 
-			while (results.hasMore()) {
-				NameClassPair result = (NameClassPair) results.next();
-				handler.handleNameClassPair(result);
+			// Some LDAP servers may return a null NamingEnumeration; treat it as
+			// an empty result rather than failing with a NullPointerException.
+			if (results != null) {
+				while (results.hasMore()) {
+					NameClassPair result = (NameClassPair) results.next();
+					handler.handleNameClassPair(result);
+				}
 			}
 		}
 		catch (NameNotFoundException ex) {
