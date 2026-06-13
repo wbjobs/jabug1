@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :spring-ldap-core:test --tests \"org.springframework.ldap.core.DistinguishedNameTests\")",
+      "Bash(ls -la *.xml *.gradle*)",
+      "Read(//d/developSoftWare/**)",
+      "Read(//c/Users/61910/.gradle/caches/**)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-1/qwen-bench-jabug1-1-qwen-20260613-121830/$USERPROFILE/.gradle/**)",
+      "Read(//c/Users/**)",
+      "Bash(echo $JAVA_HOME)",
+      "Read(//tmp/**)",
+      "Bash(\"$JAVA_HOME/bin/javac\" DnContainsTest.java)",
+      "Bash(\"$JAVA_HOME/bin/java\" DnContainsTest)"
+    ]
+  }
+}

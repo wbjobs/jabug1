@@ -374,47 +374,24 @@ public class DistinguishedName implements Name {
 	 * <code>false</code> otherwise.
 	 */
 	public boolean contains(DistinguishedName path) {
+		if (path == null) {
+			return false;
+		}
 
 		List shortlist = path.getNames();
+
+		// empty path is always contained in any DN
+		if (shortlist.isEmpty()) {
+			return true;
+		}
 
 		// this path must be at least as long
 		if (getNames().size() < shortlist.size()) {
 			return false;
 		}
 
-		// must have names
-		if (shortlist.size() == 0) {
-			return false;
-		}
-
-		Iterator longiter = getNames().iterator();
-		Iterator shortiter = shortlist.iterator();
-
-		LdapRdn longname = (LdapRdn) longiter.next();
-		LdapRdn shortname = (LdapRdn) shortiter.next();
-
-		// find first match
-		while (!longname.equals(shortname) && longiter.hasNext()) {
-			longname = (LdapRdn) longiter.next();
-		}
-
-		// Done?
-		if (!shortiter.hasNext() && longname.equals(shortname)) {
-			return true;
-		}
-		if (!longiter.hasNext()) {
-			return false;
-		}
-
-		// compare
-		while (longname.equals(shortname) && longiter.hasNext() && shortiter.hasNext()) {
-			longname = (LdapRdn) longiter.next();
-			shortname = (LdapRdn) shortiter.next();
-		}
-
-		// Done
-		return !shortiter.hasNext() && longname.equals(shortname);
-
+		// match from the tail (suffix) since DN components are stored leaf-to-root
+		return Collections.lastIndexOfSubList(getNames(), shortlist) >= 0;
 	}
 
 	/**
