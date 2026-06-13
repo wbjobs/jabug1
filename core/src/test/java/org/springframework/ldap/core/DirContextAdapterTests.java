@@ -606,6 +606,35 @@ public class DirContextAdapterTests {
 	}
 
 	@Test
+	public void testModificationsWithReformattedDistinguishedNameValue() throws NamingException {
+		// Existing multi-valued attribute read from the directory, stored as strings
+		BasicAttribute member = new BasicAttribute("member");
+		member.add("cn=John Doe,ou=People");
+		member.add("cn=Jane Doe,ou=People");
+		BasicAttributes fixtureAttrs = new BasicAttributes();
+		fixtureAttrs.put(member);
+
+		this.tested = new DirContextAdapter(fixtureAttrs, null);
+		this.tested.setUpdateMode(true);
+
+		// Keep both existing members (one supplied with a different DN format) and add a
+		// new one. The reformatted but syntactically equal member must not be treated as
+		// removed-and-re-added.
+		this.tested.setAttributeValues("member",
+				new Object[] { LdapUtils.newLdapName("CN=John Doe, OU=People"),
+						LdapUtils.newLdapName("cn=Jane Doe,ou=People"), LdapUtils.newLdapName("cn=Bob,ou=People") });
+
+		ModificationItem[] mods = this.tested.getModificationItems();
+
+		assertThat(mods.length).isEqualTo(1);
+		assertThat(mods[0].getModificationOp()).isEqualTo(DirContext.ADD_ATTRIBUTE);
+		Attribute added = mods[0].getAttribute();
+		assertThat(added.getID()).isEqualTo("member");
+		assertThat(added.size()).isEqualTo(1);
+		assertThat(added.get()).isEqualTo("cn=Bob,ou=People");
+	}
+
+	@Test
 	public void testGetDn() throws Exception {
 		DirContextAdapter tested = new DirContextAdapter(DUMMY_NAME);
 		Name result = tested.getDn();

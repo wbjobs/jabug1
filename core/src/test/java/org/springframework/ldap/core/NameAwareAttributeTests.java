@@ -286,4 +286,31 @@ public class NameAwareAttributeTests {
 		assertThat(attribute.hashCode()).isEqualTo(expectedAttribute.hashCode());
 	}
 
+	@Test
+	public void testRemoveDistinguishedNameValueWithDifferentFormat() {
+		// The values are syntactically equal but differ in exact string representation
+		NameAwareAttribute attribute = new NameAwareAttribute("member");
+		attribute.add(LdapUtils.newLdapName("cn=John Doe,ou=People"));
+		attribute.add(LdapUtils.newLdapName("cn=Jane Doe,ou=People"));
+
+		// Remove using a differently formatted but syntactically equal DN string
+		boolean removed = attribute.remove("CN=John Doe, OU=People");
+
+		assertThat(removed).isTrue();
+		assertThat(attribute.size()).isEqualTo(1);
+		assertThat(attribute.get()).isEqualTo("cn=Jane Doe,ou=People");
+	}
+
+	@Test
+	public void testRemoveInvalidDistinguishedNameStringFromNameValuedAttribute() {
+		NameAwareAttribute attribute = new NameAwareAttribute("member");
+		attribute.add(LdapUtils.newLdapName("cn=John Doe,ou=People"));
+
+		// A non-DN string must not match a Name value and must not throw
+		boolean removed = attribute.remove("thisisnotavaliddn");
+
+		assertThat(removed).isFalse();
+		assertThat(attribute.size()).isEqualTo(1);
+	}
+
 }

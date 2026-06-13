@@ -200,16 +200,34 @@ public final class NameAwareAttribute implements Attribute, Iterable<Object> {
 			initValuesAsNames();
 
 			Name name = LdapUtils.newLdapName((Name) attrval);
-			String removedValue = this.valuesAsNames.remove(name);
-			if (removedValue != null) {
-				this.values.remove(removedValue);
-
-				return true;
+			return removeName(name);
+		}
+		if (attrval instanceof String && hasValuesAsNames()) {
+			// The values are distinguished names; compare using Name equality so that a
+			// syntactically equal but differently formatted DN is still matched. This
+			// keeps remove() consistent with add() and equals() and avoids spurious
+			// remove/add modifications being generated for unchanged DN values.
+			try {
+				if (removeName(LdapUtils.newLdapName((String) attrval))) {
+					return true;
+				}
 			}
-
-			return false;
+			catch (InvalidNameException ex) {
+				// Not a valid distinguished name; fall back to plain value removal below.
+			}
 		}
 		return this.values.remove(attrval);
+	}
+
+	private boolean removeName(Name name) {
+		String removedValue = this.valuesAsNames.remove(name);
+		if (removedValue != null) {
+			this.values.remove(removedValue);
+
+			return true;
+		}
+
+		return false;
 	}
 
 	@Override

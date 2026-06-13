@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :spring-ldap-core:test --tests \"org.springframework.ldap.core.NameAwareAttributeTests\" --tests \"org.springframework.ldap.core.DirContextAdapterTests\" --console=plain)",
+      "Bash(java -version)",
+      "Read(//c/Users/61910/.gradle/wrapper/dists/**)",
+      "Read(//c/Users/61910/.gradle/caches/modules-2/**)",
+      "Read(//c/Users/61910/.m2/repository/**)",
+      "Read(//c/Users/61910/.sdkman/**)",
+      "Read(//c/Users/61910/**)",
+      "Read(//c/Users/61910/.gradle/jdks/**)",
+      "Bash(/dev/null echo:*)",
+      "Bash(for v:*)",
+      "Bash(do echo:*)",
+      "Bash(done echo:*)",
+      "Read(//d/developSoftWare/Java/**)",
+      "Read(//d/developSoftWare/**)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-8/opus-bench-jabug1-8-opus-20260613-121830/=== scoop /**)",
+      "Read(//c/Users/61910/scoop/**)",
+      "Read(//e/claudeCoding/my-worktrees/jabug1-8/opus-bench-jabug1-8-opus-20260613-121830 JAVAC=/d/developSoftWare/IntelliJ IDEA 2023.2.4/jbr/bin/javac JAVA=/d/developSoftWare/IntelliJ IDEA 2023.2.4/jbr/bin/java GC=C:/Users/61910/.gradle/caches/modules-2/files-2.1 SC=$GC/org.springframework/spring-core/5.3.23/91407dc1106ea423c44150f3da1a0b4f8e25e5ca/spring-core-5.3.23.jar JCL=$GC/org.springframework/spring-jcl/5.3.23/3c7eb5fcca67b611065f73ff4325e398f8b051a3/spring-jcl-5.3.23.jar SLF=$GC/org.slf4j/slf4j-api/1.7.25/da76ca59f6a57ee3102f8f9bd9cee742973efa8a/slf4j-api-1.7.25.jar CP=$SC;$JCL;$SLF;build-verify/out __NEW_LINE_5c628a362ca642e2__ echo === 1. compile jspecify stubs === $JAVAC -d build-verify/out build-verify/stub/org/jspecify/annotations/Nullable.java build-verify/stub/org/jspecify/annotations/NonNull.java build-verify/stub/org/jspecify/annotations/NullMarked.java build-verify/stub/org/jspecify/annotations/**)",
+      "Bash(echo \"stubs OK\" __NEW_LINE_5c628a362ca642e2__ echo \"=== 2. compile Verify + on-demand project sources ===\" \"$JAVAC\" -cp \"$CP\" -sourcepath \"core/src/main/java\" -d build-verify/out build-verify/Verify.java)",
+      "Bash(JAVA=\"/d/developSoftWare/IntelliJ IDEA 2023.2.4/jbr/bin/java\")",
+      "Bash(GC=\"C:/Users/61910/.gradle/caches/modules-2/files-2.1\")",
+      "Bash(SC=\"$GC/org.springframework/spring-core/5.3.23/91407dc1106ea423c44150f3da1a0b4f8e25e5ca/spring-core-5.3.23.jar\")",
+      "Bash(JCL=\"$GC/org.springframework/spring-jcl/5.3.23/3c7eb5fcca67b611065f73ff4325e398f8b051a3/spring-jcl-5.3.23.jar\")",
+      "Bash(SLF=\"$GC/org.slf4j/slf4j-api/1.7.25/da76ca59f6a57ee3102f8f9bd9cee742973efa8a/slf4j-api-1.7.25.jar\")",
+      "Bash(mkdir -p lib)",
+      "Bash(cp \"/c/Users/61910/.gradle/caches/jars-9/3ec1687e0b6f4a9c13f630028d4ea557/spring-core-5.3.23.jar\" lib/)",
+      "Bash(cp \"/c/Users/61910/.gradle/caches/jars-9/a019c79a0c3a02087f9e4808e641c6d2/spring-jcl-5.3.23.jar\" lib/)",
+      "Bash(cp \"/c/Users/61910/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/1.7.25/da76ca59f6a57ee3102f8f9bd9cee742973efa8a/slf4j-api-1.7.25.jar\" lib/)",
+      "Bash(JBR=\"/d/developSoftWare/IntelliJ IDEA 2023.2.4/jbr/bin/java\")",
+      "Bash(MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' \"$JBR\" -cp \"out;lib/*\" Verify)",
+      "Bash(MSYS_NO_PATHCONV=1 \"$JBR\" -cp \"out;lib/*\" Verify)"
+    ]
+  }
+}
