@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :spring-ldap-core:test --tests \"org.springframework.ldap.core.DistinguishedNameTests\" --tests \"org.springframework.ldap.core.LdapRdnTests\" --tests \"org.springframework.ldap.core.LdapRdnComponentTests\" --console=plain)",
+      "Bash(java -version)",
+      "Bash(echo \"$JAVA_HOME\")",
+      "Bash(gradle --version)",
+      "Read(//c/Users/61910/.gradle/wrapper/dists/**)",
+      "Read(//c/Users/61910/.gradle/caches/modules-2/**)",
+      "Read(//c/Users/61910/.m2/repository/**)",
+      "Read(//c/Program Files/**)",
+      "Read(//c/Program Files/Microsoft/**)",
+      "Read(//c//**)",
+      "Bash(ls -la ~/.gradle/wrapper/dists/gradle-9.5.1-bin/*/)",
+      "Bash(ls ~/.gradle/wrapper/dists/gradle-9.3.1-bin/*/bin/)",
+      "Read(//c/Users/61910/**)",
+      "Read(//c/Users/61910/scoop/**)",
+      "Bash(ls -la ~/.gradle/wrapper/dists/gradle-9.3.1-bin/*/)",
+      "Bash(ls ~/.gradle/wrapper/dists/gradle-7.6-bin/*/gradle-7.6/bin/)",
+      "Bash(\"/d/developSoftWare/IntelliJ IDEA 2023.2.4/jbr/bin/java\" -version 2>&1)",
+      "Bash(find ~/.gradle/caches/modules-2/files-2.1/org.springframework/spring-core -name spring-core-*.jar)",
+      "Bash(find ~/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api -name slf4j-api-*.jar)",
+      "Bash(find ~/.gradle/caches/modules-2/files-2.1/org.jspecify -name jspecify-*.jar)",
+      "Bash(/d/developSoftWare/Java/jdk1.8.0_111/bin/javac.exe -d build/clonesim build/clonesim/CloneSim.java)",
+      "Bash(/d/developSoftWare/Java/jdk1.8.0_111/bin/java.exe -cp build/clonesim CloneSim)"
+    ]
+  }
+}

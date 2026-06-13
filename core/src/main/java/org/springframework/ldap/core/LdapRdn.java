@@ -29,6 +29,7 @@ import java.util.Set;
 import org.jspecify.annotations.NullUnmarked;
 
 import org.springframework.ldap.BadLdapGrammarException;
+import org.springframework.ldap.UncategorizedLdapException;
 import org.springframework.util.ObjectUtils;
 
 /**
@@ -42,7 +43,7 @@ import org.springframework.util.ObjectUtils;
  */
 @Deprecated
 @NullUnmarked
-public class LdapRdn implements Serializable, Comparable {
+public class LdapRdn implements Serializable, Comparable, Cloneable {
 
 	private static final long serialVersionUID = 5681397547245228750L;
 
@@ -293,6 +294,25 @@ public class LdapRdn implements Serializable, Comparable {
 		LdapRdn immutableRdn = new LdapRdn();
 		immutableRdn.components = unmodifiableMapOfImmutableRdns;
 		return immutableRdn;
+	}
+
+	/**
+	 * @see java.lang.Object#clone()
+	 */
+	public Object clone() {
+		try {
+			LdapRdn result = (LdapRdn) super.clone();
+			// Deep copy the backing map so that the cloned LdapRdn does not share
+			// any LdapRdnComponent instances with the original.
+			result.components = new LinkedHashMap<>();
+			for (Map.Entry<String, LdapRdnComponent> entry : this.components.entrySet()) {
+				result.components.put(entry.getKey(), (LdapRdnComponent) entry.getValue().clone());
+			}
+			return result;
+		}
+		catch (CloneNotSupportedException ex) {
+			throw new UncategorizedLdapException("Fatal error in clone", ex);
+		}
 	}
 
 }

@@ -25,6 +25,7 @@ import org.jspecify.annotations.NullUnmarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.ldap.UncategorizedLdapException;
 import org.springframework.ldap.support.LdapEncoder;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
@@ -39,7 +40,7 @@ import org.springframework.util.StringUtils;
  */
 @Deprecated
 @NullUnmarked
-public class LdapRdnComponent implements Comparable, Serializable {
+public class LdapRdnComponent implements Comparable, Serializable, Cloneable {
 
 	private static final long serialVersionUID = -3296747972616243038L;
 
@@ -248,6 +249,24 @@ public class LdapRdnComponent implements Comparable, Serializable {
 	 */
 	public LdapRdnComponent immutableLdapRdnComponent() {
 		return new ImmutableLdapRdnComponent(this.key, this.value);
+	}
+
+	/*
+	 * (non-Javadoc)
+	 *
+	 * @see java.lang.Object#clone()
+	 */
+	@Override
+	public Object clone() {
+		try {
+			// The key and value are immutable Strings, so a field-by-field copy
+			// produces a fully independent LdapRdnComponent.
+			return super.clone();
+		}
+		catch (CloneNotSupportedException ex) {
+			LOG.error("CloneNotSupported thrown from superclass - this should not happen");
+			throw new UncategorizedLdapException("Fatal error in clone", ex);
+		}
 	}
 
 	private static class ImmutableLdapRdnComponent extends LdapRdnComponent {

@@ -204,6 +204,27 @@ public class DistinguishedNameTests {
 	}
 
 	@Test
+	public void testClone_isDeepCopy() {
+
+		DistinguishedName path1 = new DistinguishedName("cn=john.doe, OU=Users,OU=Some company,C=SE");
+
+		DistinguishedName path2 = (DistinguishedName) path1.clone();
+
+		// The cloned RDNs must be distinct instances, not shared references.
+		assertThat(path2.getLdapRdn(0)).isNotSameAs(path1.getLdapRdn(0));
+
+		String originalValue = path1.getLdapRdn(0).getValue();
+
+		// Mutating a component of the clone must not affect the original.
+		path2.getLdapRdn(0).getComponent().setValue("changed");
+
+		assertThat(path1.getLdapRdn(0).getValue()).as("Original must be unchanged").isEqualTo(originalValue);
+		assertThat(path2.getLdapRdn(0).getValue()).isEqualTo("changed");
+		assertThat(path1).isNotEqualTo(path2);
+
+	}
+
+	@Test
 	public void testEndsWith_true() {
 		DistinguishedName path1 = new DistinguishedName("uid=mtah.test, ou=people, ou=EU, o=example.com");
 		DistinguishedName ending1 = new DistinguishedName("uid=mtah.test");
